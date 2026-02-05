@@ -3,6 +3,7 @@ package com.personal.webapp.service;
 import com.personal.webapp.model.Product;
 import com.personal.webapp.repository.ProductRepository;
 //import org.springframework.dao.OptimisticLockingFailureException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 //import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -19,6 +20,7 @@ public class ProductService {
 
     @Transactional
     @RateLimiter(name="purchaseLimiter")
+    @CircuitBreaker(name="purchaseBreaker")
     public String purchaseProduct(Long productId){
 
         Product product = repository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found"));

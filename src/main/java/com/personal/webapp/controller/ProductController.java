@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 
 import java.util.List;
 
@@ -38,7 +39,9 @@ public class ProductController {
         }
         catch(org.springframework.dao.OptimisticLockingFailureException e){
             return ResponseEntity.status(HttpStatus.CONFLICT).body("System busy: Someone else just bought this item. Please try again!");
-
+        }
+        catch (CallNotPermittedException e){
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Circuit is OPEN! The system is taking break to recover");
         }
 
     }
