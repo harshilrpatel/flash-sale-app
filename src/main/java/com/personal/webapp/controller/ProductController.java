@@ -28,6 +28,11 @@ public class ProductController {
         return repository.findAll();
     }
 
+    @GetMapping("/stock/{id}")
+    public ResponseEntity<Integer> getStock(@PathVariable Long id){
+        return ResponseEntity.ok(productService.getProductStock(id));
+    }
+
     @PostMapping("/{id}/purchase")
     public ResponseEntity<String> purchase(@PathVariable Long id){
         try {
