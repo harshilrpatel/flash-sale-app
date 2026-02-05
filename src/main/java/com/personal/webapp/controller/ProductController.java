@@ -6,6 +6,7 @@ import com.personal.webapp.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 
 import java.util.List;
 
@@ -31,6 +32,9 @@ public class ProductController {
         try {
             String result = productService.purchaseProduct(id);
             return ResponseEntity.ok(result);
+        }
+        catch(RequestNotPermitted e){
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body("Slow down! You are trying to buy too many items at once");
         }
         catch(org.springframework.dao.OptimisticLockingFailureException e){
             return ResponseEntity.status(HttpStatus.CONFLICT).body("System busy: Someone else just bought this item. Please try again!");

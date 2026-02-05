@@ -2,11 +2,11 @@ package com.personal.webapp.service;
 
 import com.personal.webapp.model.Product;
 import com.personal.webapp.repository.ProductRepository;
-import org.springframework.dao.OptimisticLockingFailureException;
+//import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
-
+//import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 
 @Service
 public class ProductService {
@@ -18,6 +18,7 @@ public class ProductService {
     }
 
     @Transactional
+    @RateLimiter(name="purchaseLimiter")
     public String purchaseProduct(Long productId){
 
         Product product = repository.findById(productId).orElseThrow(() -> new RuntimeException("Product not found"));
@@ -32,7 +33,7 @@ public class ProductService {
             }
             product.setStockQuantity(product.getStockQuantity() - 1);
             repository.save(product);
-            return "Purchase successful! Remaining stock: " + product.getStockQuantity();
+            return "Purchase successful!! Remaining stock: " + product.getStockQuantity();
         } else {
             return "Sold out!";
         }
